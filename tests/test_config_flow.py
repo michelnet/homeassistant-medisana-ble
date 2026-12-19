@@ -118,6 +118,25 @@ async def open_manual(hass):
     )
 
 
+async def test_readme_links_in_setup_and_options(hass):
+    """Both dialogs supply the README URL outside translatable strings."""
+    setup = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    entry = _entry()
+    entry.add_to_hass(hass)
+    options = await hass.config_entries.options.async_init(entry.entry_id)
+    component = Path(__file__).parents[1] / "custom_components" / DOMAIN
+    url = json.loads((component / "manifest.json").read_text())["documentation"]
+    for file in ("strings.json", "translations/en.json", "translations/de.json"):
+        strings = json.loads((component / file).read_text())
+        for section, flow in (("config", setup), ("options", options)):
+            description = strings[section]["step"][flow["step_id"]]["description"]
+            assert "https://" not in description
+            rendered = description.format(**flow["description_placeholders"])
+            assert f"]({url})" in rendered
+
+
 @pytest.mark.parametrize(
     "address", ["aa:bb:cc:dd:ee:ff", "aa-bb-cc-dd-ee-ff", " aabbccddeeff "]
 )

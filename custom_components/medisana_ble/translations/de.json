@@ -5,7 +5,7 @@
     "step": {
       "user": {
         "title": "Medisana-Gerät hinzufügen",
-        "description": "[README auf GitHub](https://github.com/michelnet/homeassistant-medisana-ble#readme)",
+        "description": "[README auf GitHub]({readme_url})",
         "menu_options": {
           "discovered": "Gerät in der Nähe finden",
           "manual": "Bluetooth-Adresse eingeben"
@@ -57,7 +57,7 @@
     "step": {
       "init": {
         "title": "Verbindung, Benutzer und Verlauf",
-        "description": "[README auf GitHub](https://github.com/michelnet/homeassistant-medisana-ble#readme)\n\nDie Benutzer-ID ist die unveränderte Bluetooth-ID; sie kann von der Anzeige am Gerät abweichen. -1 zeigt alle Benutzer. Separate Benutzersensoren ergänzen Gruppen für bekannte IDs (Waagen: 1–8); Gastmessungen bleiben unzugeordnet. Verlauf: 0 deaktiviert die Speicherung und entfernt den bisherigen Verlauf, sonst werden bis zu 1000 Einträge lokal gespeichert (Standard 200). BS A45: bei Bedarf 3 Sekunden Verbindungszeit und 10 Versuche testen. Beim BU 572 können Kopplung und Zeitsynchronisation helfen. Die Reihenfolge der Zeitsynchronisation nur bei Bedarf ändern. Kopplung benötigt Unterstützung durch den Bluetooth-Adapter. Bei Waagen die passende Zeitbasis wählen (BS 410/414/444: 2010; BS 430/440: 1970; Varianten möglich). Die Verbindungsverzögerung lässt die Körperanalyse fertig werden (Standard 12 Sekunden).",
+        "description": "[README auf GitHub]({readme_url})\n\nDie Benutzer-ID ist die unveränderte Bluetooth-ID; sie kann von der Anzeige am Gerät abweichen. -1 zeigt alle Benutzer. Separate Benutzersensoren ergänzen Gruppen für bekannte IDs (Waagen: 1–8); Gastmessungen bleiben unzugeordnet. Verlauf: 0 deaktiviert die Speicherung und entfernt den bisherigen Verlauf, sonst werden bis zu 1000 Einträge lokal gespeichert (Standard 200). BS A45: bei Bedarf 3 Sekunden Verbindungszeit und 10 Versuche testen. Beim BU 572 können Kopplung und Zeitsynchronisation helfen. Die Reihenfolge der Zeitsynchronisation nur bei Bedarf ändern. Kopplung benötigt Unterstützung durch den Bluetooth-Adapter. Bei Waagen die passende Zeitbasis wählen (BS 410/414/444: 2010; BS 430/440: 1970; Varianten möglich). Die Verbindungsverzögerung lässt die Körperanalyse fertig werden (Standard 12 Sekunden).",
         "data": {
           "user_id": "Bluetooth-Benutzer-ID (-1 = alle)",
           "scale_epoch": "Zeitursprung der Waage",

@@ -5,7 +5,7 @@
     "step": {
       "user": {
         "title": "Add a Medisana device",
-        "description": "[README on GitHub](https://github.com/michelnet/homeassistant-medisana-ble#readme)",
+        "description": "[README on GitHub]({readme_url})",
         "menu_options": {
           "discovered": "Find a nearby device",
           "manual": "Enter a Bluetooth address"
@@ -57,7 +57,7 @@
     "step": {
       "init": {
         "title": "Connection, users and history",
-        "description": "[README on GitHub](https://github.com/michelnet/homeassistant-medisana-ble#readme)\n\nUser IDs are raw Bluetooth IDs and may differ from the device display. -1 shows all users. Separate user sensors add groups for known IDs (scales: 1–8); guests remain unassigned. History: 0 disables retention and removes existing history; otherwise up to 1000 records are stored locally (default 200). BS A45: try a 3-second connection timeout and 10 attempts if needed. For BU 572, try pairing and clock synchronization. Change the clock order only if needed. Pairing requires adapter support. Select the appropriate scale clock origin (BS 410/414/444: 2010; BS 430/440: 1970; variants exist). The connection delay lets composition finish (default 12 seconds).",
+        "description": "[README on GitHub]({readme_url})\n\nUser IDs are raw Bluetooth IDs and may differ from the device display. -1 shows all users. Separate user sensors add groups for known IDs (scales: 1–8); guests remain unassigned. History: 0 disables retention and removes existing history; otherwise up to 1000 records are stored locally (default 200). BS A45: try a 3-second connection timeout and 10 attempts if needed. For BU 572, try pairing and clock synchronization. Change the clock order only if needed. Pairing requires adapter support. Select the appropriate scale clock origin (BS 410/414/444: 2010; BS 430/440: 1970; variants exist). The connection delay lets composition finish (default 12 seconds).",
         "data": {
           "user_id": "Bluetooth user ID (-1 = all users)",
           "scale_epoch": "Scale clock origin",

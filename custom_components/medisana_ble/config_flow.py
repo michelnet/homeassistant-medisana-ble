@@ -53,6 +53,7 @@ from .const import (
 )
 from .scale import SCALE_EPOCHS, default_scale_epoch
 
+_README_URL = "https://github.com/michelnet/homeassistant-medisana-ble#readme"
 _MAC_ADDRESS = re.compile(
     r"(?:[0-9a-f]{12}|(?:[0-9a-f]{2}:){5}[0-9a-f]{2}|"
     r"(?:[0-9a-f]{2}-){5}[0-9a-f]{2})",
@@ -215,7 +216,9 @@ class MedisanaConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Find nearby devices, with an address fallback if they are asleep."""
         return self.async_show_menu(
-            step_id="user", menu_options=["discovered", "manual"]
+            step_id="user",
+            menu_options=["discovered", "manual"],
+            description_placeholders={"readme_url": _README_URL},
         )
 
     async def async_step_discovered(
@@ -425,6 +428,7 @@ class MedisanaOptionsFlow(OptionsFlow):
                 ] = selector.BooleanSelector()
         return self.async_show_form(
             step_id="init",
+            description_placeholders={"readme_url": _README_URL},
             data_schema=self.add_suggested_values_to_schema(
                 vol.Schema(fields), user_input
             ),
