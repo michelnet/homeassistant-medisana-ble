@@ -25,7 +25,7 @@ Optional measurements depend on the device's transmitted fields.
 | BU 570 connect | `1810` | Pressure, pulse, user ID | Hardware tested | [Project-tested](https://github.com/Rudertier/medisana_blood_pressure#readme) | Discovery, setup and transfer tested here |
 | BU 584 connect | `1810` | Pressure, pulse, user ID | [User-confirmed](https://github.com/michelnet/homeassistant-medisana-ble/issues/1) | — | HA 2026.9.3; ESPHome proxy; transfer and retry without pairing |
 | Medisana cordless upper-arm monitor / ARM-30H | `1810` | Pressure, pulse, user ID | [User-confirmed](https://community.home-assistant.io/t/medisana-ble-blood-pressure-and-temperature-in-home-assistant-local-and-cloud-free/1027847/2) | — | Walmart-purchased unit; BLE name `ARM-30H`; European sales-model mapping unverified |
-| BU 572 connect | `1810` | Pressure, pulse, user ID | Simulated; model untested | [Hardware-tested](https://github.com/jagula/home-assistant-medisana-bu572#getestet) | Optional pairing and clock-before-notifications settings; raw user IDs **0/1** |
+| BU 572 connect | `1810` | Pressure, pulse, user ID | [User-confirmed with parser fix](https://github.com/michelnet/homeassistant-medisana-ble/issues/4) | [Hardware-tested](https://github.com/jagula/home-assistant-medisana-bu572#getestet) | Transfer worked on firmware 1.2 via ESPHome proxy with pairing and clock sync after subscription. Raw user IDs **0/1** reported externally. |
 | BW 360 connect / AOJ-35C | `1810` | Pressure, pulse, user ID | [User-confirmed (AOJ-35C)](https://community.home-assistant.io/t/medisana-ble-blood-pressure-and-temperature-in-home-assistant-local-and-cloud-free/1027847/2) | [BW 360 hardware report](https://github.com/bkbilly/medisanabp_ble/pull/12) | EU manual names type `AOJ-35C`; reported unit bought at Walmart; identical regional firmware not established |
 | BU 546 connect | `1810` | Pressure, pulse, user ID | Untested | [Project-tested](https://github.com/Rudertier/medisana_blood_pressure#readme) | Standard GATT endpoint matches; exact firmware not tested here |
 | BU 575 connect | `1810` | Pressure, pulse, user ID | Untested | [Working user report](https://github.com/Rudertier/medisana_blood_pressure/issues/9) | External report uses a nearby ESP32 proxy |
@@ -123,7 +123,7 @@ retention and, where supported, user filtering and clock synchronization.
 | --- | --- |
 | User filter | `-1` = all; raw Bluetooth IDs may differ from the device display. Separate user groups are optional. |
 | Scale guests | Raw ID `255` keeps unassigned weight only; no personal group or composition. |
-| Connection | 20-second timeout, 2 attempts; pairing off. BSA 45 users can try 3 seconds / 10 attempts; BU 572 may need pairing and clock-before-notifications. |
+| Connection | 20-second timeout, 2 attempts, pairing off. BSA 45 users can try 3 seconds / 10 attempts. For BU 572, see [pairing and clock settings](docs/REFERENCE.md#sensors-and-options). |
 | Local history | 200 records per device; configurable 0–1000. Zero disables and removes stored history. |
 | CSV export | Administrator action **Medisana BLE: Export measurement history**; save the decoded `csv` response as a UTF-8 `.csv` file. |
 | Events / diagnostics | Event `medisana_ble_measurement`; **Download diagnostics** on the integration entry. |

@@ -69,7 +69,7 @@ These results validate the listed models. They do not establish compatibility
 with other Medisana devices. The new classic scale, pulse-oximeter and glucose
 profiles introduced in 1.1.0 and the additions prepared for 1.2.0 have simulated
 validation in our own tests. The [compatibility table](../README.md#device-compatibility)
-lists additional user reports, including BS 414.
+lists additional user reports, including BS 414 and BU 572 connect.
 The following checklist can be used to repeat the
 physical tests on another Home Assistant installation:
 
@@ -150,11 +150,12 @@ December 2026. A report in another integration establishes what
 worked there, with its own connection handling and device firmware. The README
 therefore keeps external evidence separate from validation of this integration.
 
-- **BU 572 connect:** [jagula's integration](https://github.com/jagula/home-assistant-medisana-bu572#getestet)
-  explicitly reports a tested device and verifies raw user IDs 0 and 1. Its
-  coordinator requests pairing and writes Current Time; Medisana BLE has an
-  optional pairing and clock-before-notifications settings. Confirm authentication and
-  time-write/subscription ordering on the actual device before marking it tested here.
+- **BU 572 connect** — [Issue #4](https://github.com/michelnet/homeassistant-medisana-ble/issues/4)
+  confirms reception on firmware 1.2 with the parser fix, pairing and clock sync
+  after subscription. The synthetic test covers the reported 19-byte `2A35`
+  layout with flags `0x5E`. Compare readings with the display and check repeated
+  transfers and both users. [Jagula's integration](https://github.com/jagula/home-assistant-medisana-bu572#getestet)
+  reports raw user IDs 0 and 1 and sets the clock before subscription.
 - **BU 546 / BU 575 connect:** [Rudertier's supported-device list](https://github.com/Rudertier/medisana_blood_pressure#readme)
   reports both models tested, and a [BU 575 user report](https://github.com/Rudertier/medisana_blood_pressure/issues/9)
   describes successful repeated transfers with a nearby ESP32 proxy. The external

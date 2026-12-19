@@ -42,8 +42,8 @@ def blood_pressure_packet(flags: int) -> bytes:
 
 class BloodPressureParserTests(unittest.TestCase):
     def test_all_flag_combinations(self) -> None:
-        """Both units and every optional-field combination preserve field offsets."""
-        for flags in range(32):
+        """Bits 5–7 must not affect units, field presence or offsets."""
+        for flags in range(256):
             with self.subTest(flags=flags):
                 reading = parser.parse_blood_pressure(blood_pressure_packet(flags))
                 self.assertEqual(reading.systolic, 120.0)
@@ -58,7 +58,7 @@ class BloodPressureParserTests(unittest.TestCase):
                 )
 
     def test_truncation_of_every_layout(self) -> None:
-        for flags in range(32):
+        for flags in range(256):
             packet = blood_pressure_packet(flags)
             for size in range(len(packet)):
                 with (
@@ -68,14 +68,19 @@ class BloodPressureParserTests(unittest.TestCase):
                     parser.parse_blood_pressure(packet[:size])
 
     def test_unexpected_bytes(self) -> None:
-        for flags in range(32):
+        for flags in range(256):
             with self.subTest(flags=flags), self.assertRaises(ValueError):
                 parser.parse_blood_pressure(blood_pressure_packet(flags) + b"\x00")
 
-    def test_reserved_flags(self) -> None:
-        for flag in (0x20, 0x40, 0x80):
-            with self.subTest(flag=flag), self.assertRaises(ValueError):
-                parser.parse_blood_pressure(bytes([flag]) + _PRESSURES)
+    def test_bu572_reserved_bit_preserves_measurement(self) -> None:
+        """The BU 572 reports 19-byte 0x2A35 values with bit 6 set (#4)."""
+        packet = bytearray(blood_pressure_packet(0x5E))
+        self.assertEqual(len(packet), 19)
+        self.assertEqual(
+            parser.parse_blood_pressure(packet),
+            parser.parse_blood_pressure(blood_pressure_packet(0x1E)),
+        )
+        self.assertEqual(packet[0], 0x5E)
 
     def test_signed_sfloat_and_decimal_exponents(self) -> None:
         # -123.4, +1200, and -0.00001; mantissa and exponent are both signed.

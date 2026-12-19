@@ -142,10 +142,11 @@ All profiles offer a per-attempt connection timeout (**3–60 seconds**, default
 try a **3-second** timeout and **10** attempts if transfers fail. This follows a
 conditional external report and needs a test on the actual firmware. Scales also
 keep their separate pre-connection delay; these settings have different purposes.
-For **BU 572**, try pairing plus clock synchronization and **Set clock before
-measurement notifications** when needed. The clock write remains optional and its
-default ordering follows measurement subscription. Settings are explicit because
-a device name does not establish its firmware behavior.
+For **BU 572 connect**, a [user with firmware 1.2](https://github.com/michelnet/homeassistant-medisana-ble/issues/4)
+received measurements through an ESPHome proxy with pairing and clock
+synchronization enabled. They left **Set clock before measurement notifications**
+off, so the clock was set after subscribing. If your device requires the reverse
+order, enable that option.
 
 ### Local history and CSV export
 
@@ -196,6 +197,9 @@ allowed after at least 15 seconds if Home Assistant still knows a reachable
 Bluetooth path. Only one session runs per device.
 
 Blood pressure packets use IEEE-11073 SFLOAT decoding with mmHg/kPa conversion.
+For standard Blood Pressure Measurement (`2A35`), the parser ignores reserved
+flag bits 5–7 as specified in the [Bluetooth Blood Pressure Profile, section 4.4](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/BLP_v1.1.1/out/en/index-en.html).
+The packet length must still match the fields indicated by bits 0–4.
 Temperature packets use IEEE-11073 32-bit FLOAT decoding with Celsius/Fahrenheit
 conversion. Packet lengths and optional fields are validated before readings are
 accepted.

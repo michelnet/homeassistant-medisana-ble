@@ -61,9 +61,8 @@ def parse_blood_pressure(data: bytes) -> BloodPressureMeasurement:
     """
     if not data:
         raise ValueError("Empty blood pressure measurement")
-    flags = data[0]
-    if flags & 0xE0:
-        raise ValueError("Unsupported blood pressure measurement flags")
+    # Blood Pressure Profile §4.4: ignore reserved bits 5–7 on 0x2A35.
+    flags = data[0] & 0x1F
     expected_length = (
         7
         + (7 if flags & 0x02 else 0)

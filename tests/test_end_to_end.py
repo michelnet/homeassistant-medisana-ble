@@ -35,9 +35,10 @@ MODULE = "custom_components.medisana_ble.coordinator"
 
 # 2026-09-17 08:15:30, 120/80 mmHg, MAP 93, pulse 65, user 1, status 0.
 FIRST_PACKET = bytes.fromhex("1e 78 00 50 00 5d 00 ea 07 09 11 08 0f 1e 41 00 01 00 00")
-# One minute later: 118/78 mmHg, MAP 91, pulse 64, user 1, status 0.
+# One minute later with RFU bit 6 set as reported for the BU 572 (#4).
+# 118/78 mmHg, MAP 91, pulse 64, user 1, status 0.
 SECOND_PACKET = bytes.fromhex(
-    "1e 76 00 4e 00 5b 00 ea 07 09 11 08 10 1e 40 00 01 00 00"
+    "5e 76 00 4e 00 5b 00 ea 07 09 11 08 10 1e 40 00 01 00 00"
 )
 
 
@@ -131,6 +132,7 @@ async def test_discovery_measurements_and_reconnection(hass):
             notify = client.start_notify.call_args.args[1]
             notify(characteristic, bytearray(payload))
             await hass.async_block_till_done()
+            assert coordinator.connection_diagnostics["malformed_packets"] == 0
             expected = {
                 "systolic": 120 if index == 0 else 118,
                 "diastolic": 80 if index == 0 else 78,
