@@ -18,7 +18,7 @@ SCALE_EPOCHS = {"1970": 0, "2010": 1262304000}
 
 
 def default_scale_epoch(name: str) -> str:
-    """Choose the clock variant documented for BS 410/430/440/444."""
+    """Use 1970 for BS 430/440 and 2010 for other scales such as BS 414."""
     compact = name.upper().replace(" ", "").replace("-", "")
     return "1970" if any(model in compact for model in ("BS430", "BS440")) else "2010"
 

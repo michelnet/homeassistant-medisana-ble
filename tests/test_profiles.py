@@ -202,6 +202,7 @@ def test_scale_clock_variants_are_used_for_both_command_and_measurement():
         )
         assert result.timestamp == now
     assert default_scale_epoch("Medisana BS 440 connect") == "1970"
+    assert default_scale_epoch("Medisana BS 414") == "2010"
     assert default_scale_epoch("Medisana BS 444 connect") == "2010"
 
 

@@ -43,6 +43,7 @@ Optional measurements depend on the device's transmitted fields.
 | Model | BLE service | Driver measurements | Validation here | External evidence | Model notes |
 | --- | --- | --- | --- | --- | --- |
 | BS 410 | `78B2` | Weight, composition, BMI, user ID | Simulated; model untested | [Working user report](https://github.com/keptenkurk/BS440/issues/56#issuecomment-311601018) | Clock origin **2010**; external report used public address type |
+| BS 414 | `78B2` | Classic scale profile | [User-confirmed](https://github.com/michelnet/homeassistant-medisana-ble/issues/3) | — | Choose clock origin **2010**. The report did not specify individual measurements. |
 | BS 430 connect | `78B2` | Weight, composition, BMI, user ID | Simulated; model untested | [Confirmed in support list](https://github.com/bwynants/weegschaal#support) | Clock origin **1970**; verify device timestamps |
 | BS 440 connect | `78B2` | Weight, composition, BMI, user ID | Simulated; model untested | [Original implementation](https://github.com/keptenkurk/BS440#readme); [openScale](https://github.com/oliexdev/openScale/wiki/Supported-scales-in-openScale) | **1970** in the original reference; verify clock variant |
 | BS 444 connect | `78B2` | Weight, composition, BMI, user ID | Simulated; model untested | [Working user report](https://github.com/keptenkurk/BS440/issues/40#issuecomment-280841093); [HA integration](https://github.com/andriensis/ha-medisana-scale#readme) | Clock origin **2010**; allow body analysis to finish |
@@ -106,9 +107,9 @@ Existing HACS installations migrate with Home Assistant 2026.11; see the
 2. Open **Settings → Devices & services** and confirm its discovery card. If
    missing, use **Add integration → Medisana BLE → Find a nearby device**, or
    **Enter a Bluetooth address** with its full MAC address and device type.
-3. For classic scales, choose the clock origin: **2010 for BS 410/444**, **1970
-   for BS 430/440**; verify your firmware's timestamps. Scales wait **12 seconds**
-   before connecting so body analysis can finish.
+3. For classic scales, choose **2010 for BS 410/414/444** or **1970 for BS 430/440**
+   as the clock origin and verify the measurement timestamps. Scales wait
+   **12 seconds** before connecting so body analysis can finish.
 
 For the legacy **PM 150**, use nearby-device search or manual setup and select
 **Pulse oximeter**. It has no generic automatic discovery matcher.

@@ -68,8 +68,8 @@ The original profiles have completed successful Home Assistant hardware tests:
 These results validate the listed models. They do not establish compatibility
 with other Medisana devices. The new classic scale, pulse-oximeter and glucose
 profiles introduced in 1.1.0 and the additions prepared for 1.2.0 have simulated
-validation only; no new physical-device
-validation is implied. Additional user reports are listed in the README.
+validation in our own tests. The [compatibility table](../README.md#device-compatibility)
+lists additional user reports, including BS 414.
 The following checklist can be used to repeat the
 physical tests on another Home Assistant installation:
 
@@ -101,8 +101,8 @@ Current Time 2A2B, receives the correct local time and continues sending 2A35
 measurements. This option is disabled by default; a missing or read-only time
 characteristic must not prevent measurement reception.
 
-For a **BS 410/430/440/444 scale**, choose its clock format during setup:
-2010 for BS 410/444, 1970 for BS 430/440. Confirm that the weighing timestamp is
+For a **classic scale**, choose **2010** for BS 410/414/444 or **1970** for
+BS 430/440 during setup. Confirm that the weighing timestamp is
 correct. The clock is set before stored records are requested. Stand on the scale
 until it recognizes a user slot and completes body analysis; guest weighings may
 contain only weight. The connection starts after a configurable delay (12 seconds
@@ -145,7 +145,8 @@ history into Recorder using its original timestamps.
 
 ## External evidence and remaining checks
 
-Review date: **2026-11-15**. A report in another integration establishes what
+External sources reviewed on **2026-11-15**, with user reports added in
+December 2026. A report in another integration establishes what
 worked there, with its own connection handling and device firmware. The README
 therefore keeps external evidence separate from validation of this integration.
 
@@ -169,6 +170,9 @@ therefore keeps external evidence separate from validation of this integration.
   coexists with [repeat synchronization failures](https://github.com/bkbilly/medisanabp_ble/issues/6).
   Treat this as evidence of BLE measurement transfer, not reliable repeated
   operation. Test several wakeups and a multi-record memory transfer here.
+- **BS 414** — [Issue #3](https://github.com/michelnet/homeassistant-medisana-ble/issues/3)
+  confirms operation with the **2010** clock origin. The report does not list
+  individual measurements or describe user assignment.
 - **BS 410 / 430 / 440 / 444:** the [BS 410 debugging thread](https://github.com/keptenkurk/BS440/issues/56#issuecomment-311601018),
   [BS 444 owner confirmation](https://github.com/keptenkurk/BS440/issues/40#issuecomment-280841093),
   [original BS440 implementation](https://github.com/keptenkurk/BS440#readme) and
