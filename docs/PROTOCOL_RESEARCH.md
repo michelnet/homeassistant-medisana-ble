@@ -21,6 +21,21 @@ The blood-pressure and classic scale changes also retain older downloaded record
 and records for other users in a bounded local history. Separate user entities do
 not depend on the main sensor's global newest timestamp.
 
+## Additional standard-profile candidates
+
+[Tensana's Bluetooth documentation](https://www.tensana.app/en/faq/bluetooth-ble.html)
+reports successful standard-GATT tests for **BW 300 connect, BU 530 connect,
+BU 540 connect, BU A52 connect and SL 100 connect**, as well as several models
+already listed here. This is external app interoperability evidence. No test of
+those five models with Medisana BLE is claimed. Their exact advertisements,
+firmware, user IDs and pairing requirements remain to be checked; `1810` is the
+expected standard blood-pressure service, not a newly captured endpoint dump.
+
+The existing standard driver is the first implementation to try. Adding a model
+name to the README does not add a new driver or establish hardware support.
+Earlier notes that no independent BU A52 report had been found are superseded
+by this source.
+
 ## Legacy PM 150 facts
 
 The legacy service starts with `ba11f08c-5f14-0b0d-`; its remaining UUID contains a
@@ -47,6 +62,24 @@ manual address setup is supported. This path does not introduce a broad Bluetoot
 matcher that would discover arbitrary nearby devices. Advertised names containing
 `Sugar` are excluded from legacy-oximeter classification, matching the app's
 explicit distinction for a different device family sharing this UUID prefix.
+
+The locally installed VitaDock+ **2.9.42** iPad app's retained native iOS driver additionally
+requests a notification subscription on `CD20` before its start write with a
+response. The independent ESP32 fixture exposes this optional fifth CCCD while
+retaining the four-subscription/write-without-response path. Both synthetic
+measurement cases passed over real BLE with a Mac client. The Mac app attempt
+itself reported Bluetooth Low Energy unsupported and did not complete the
+handshake, so app acceptance and real-device behavior remain unconfirmed. See
+the [PM150 test and limitations](TESTING.md#pm-150--legacy-cdxx-test-peripheral).
+
+Inspection of the current iOS setup entry point found a separate limitation:
+the generic oximeter setup calls the newer BLE helper, which selects standard
+PLX service `1822` for both oximeter types `5` and `12`. The retained legacy
+driver's `BA11…` recognition and CDxx initialization therefore do not prove it
+is reachable through that setup flow. An iPhone running **2.9.42** saw the fixture
+in nRF Connect but not in VitaDock+; no complete app handshake or synthetic
+measurement occurred. This supports a discovery-path limitation without
+establishing behavior for every physical PM 150 revision.
 
 ## Android analysis provenance
 
@@ -84,13 +117,34 @@ repository in the temporary research directory.
 | BP Watch | Separate app driver and native watch-data conversion | Retail-model mapping, framing and clock behavior remain unverified |
 | BS 850 / Lefu 8-point family | Native app exposes `FFF0`, write `FFF1`, additional `FFF2` and notify `FFF4`; live `CF`, plaintext `BE` and encrypted `DF` paths. Body composition calls a native SDK; its failure codes include an invalid license key | No verified device capture or complete independent implementation here. Characteristic UUIDs alone do not establish final weight, user and unit semantics. The SDK/body-composition algorithm is not copied |
 | Yolanda WLAN setup | App path shares advertisement `78B2`, name starting `000000`, and configuration endpoints `FFF0`/`FFF1`/`FFF2` | This path configures WLAN and does not demonstrate direct BLE measurement transfer; excluded from project scope |
-| Other current BS models and BUA 52 | Product naming or an app's device list alone does not establish packet compatibility | Remain unconfirmed until model-specific direct BLE measurements are established |
+| Other current BS models | Product naming or an app's device list alone does not establish packet compatibility | Remain unconfirmed until model-specific direct BLE measurements are established |
 
 The BSA 41 report is useful family evidence but contains no raw capture. Likewise,
 [openScale issue 1555](https://github.com/oliexdev/openScale/issues/1555) contains
 suggested impedance decoding and an eventual working report, but it does not
 establish a verified packet definition suitable for adopting those field offsets.
 No estimated body-composition formula is substituted for a manufacturer's result.
+
+## Runtime app cross-check
+
+On 2026-11-15, an ESP32-S3 test peripheral sent a synthetic standard blood-pressure
+record (**120/80 mmHg, pulse 65**) to VitaDock+ on iOS. ATT receipt and a controlled
+end-of-transfer disconnect were logged; the user confirmed completed
+synchronization and the visible test value. This corroborates that one simulated
+exchange, not a physical model. A second ESP32 fixture implementing standard PLX
+(`1822`, `2A5F` notifications and `2A5E` indications) sent **98% SpO2, pulse 65**;
+the user also confirmed the displayed values and completed synchronization in
+VitaDock+ on iOS. Both PLX test cases (98/65 and 97/72), reconnect and transfer
+completion were independently checked over real BLE with a Mac client and this
+integration's parser. The classic `78B2` scale fixture was also accepted by
+VitaDock+ **2.9.42's iPad app running on an Apple Silicon Mac**: **65.4 kg, 25.0%
+fat and 35.0% muscle** were visible with completed synchronization. This exposed
+an app-specific framing requirement: a 20-byte profile followed by 19-byte weight
+and 19-byte body packets, with body flags at offset 19 of the concatenated
+38-byte record. Characteristic-by-characteristic HA decoding alone had missed
+the misplaced padding. An iPhone scale result, the app's timestamp handling and
+physical device firmware remain separate validation targets. See the
+[test setup, result and limits](TESTING.md#esp32-bluetooth-proxy-hardware-as-a-test-peripheral).
 
 ## Source handling
 

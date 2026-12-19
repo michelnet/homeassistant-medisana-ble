@@ -8,4 +8,6 @@ htmlcov/
 dist/
 .DS_Store
 secrets.yaml
+# Local VitaDock+ app tests and ESPHome test peripherals.
+/examples/esphome/
 

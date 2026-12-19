@@ -21,6 +21,8 @@ Optional measurements depend on the device's transmitted fields.
 
 | Model | BLE service | Driver measurements | Validation here | External evidence | Model notes |
 | --- | --- | --- | --- | --- | --- |
+| BU 530 connect | `1810` expected | Standard BP fields, if transmitted | Candidate; untested here | [Tested by Tensana](https://www.tensana.app/en/faq/bluetooth-ble.html) | Standard GATT support reported; device firmware and connection behavior need testing here |
+| BU 540 connect | `1810` expected | Standard BP fields, if transmitted | Candidate; untested here | [Tested by Tensana](https://www.tensana.app/en/faq/bluetooth-ble.html) | Existing standard driver is the starting point; no model-specific test here |
 | BU 550 connect | `1810` | Pressure, pulse, user ID | Simulated profile; model untested | [2019 research implementation](https://eprints.uklo.edu.mk/id/eprint/2338/1/AIIT2019_ProceedingsFinal_Optimizing%20Bluetooth%20Communication.pdf) | Older BLE model; published `1810`/`2A35` endpoint matches the existing driver |
 | BU 570 connect | `1810` | Pressure, pulse, user ID | Hardware tested | [Project-tested](https://github.com/Rudertier/medisana_blood_pressure#readme) | Discovery, setup and transfer tested here |
 | BU 584 connect | `1810` | Pressure, pulse, user ID | [User-confirmed](https://github.com/michelnet/homeassistant-medisana-ble/issues/1) | — | HA 2026.9.3; ESPHome proxy; transfer and retry without pairing |
@@ -30,7 +32,9 @@ Optional measurements depend on the device's transmitted fields.
 | BU 546 connect | `1810` | Pressure, pulse, user ID | Untested | [Project-tested](https://github.com/Rudertier/medisana_blood_pressure#readme) | Standard GATT endpoint matches; exact firmware not tested here |
 | BU 575 connect | `1810` | Pressure, pulse, user ID | Untested | [Working user report](https://github.com/Rudertier/medisana_blood_pressure/issues/9) | External report uses a nearby ESP32 proxy |
 | BU 580 connect | `1810` | Pressure, pulse, user ID | Untested | [Success report](https://github.com/bkbilly/medisanabp_ble/issues/4#issuecomment-2582846944); [sync failures](https://github.com/bkbilly/medisanabp_ble/issues/6) | Mixed evidence; repeat synchronization is not established here |
-| BUA 52 connect | To verify | Unconfirmed | Candidate | — | No concrete independent working report found in this review |
+| BU A52 connect | `1810` expected | Standard BP fields, if transmitted | Candidate; untested here | [Tested by Tensana](https://www.tensana.app/en/faq/bluetooth-ble.html) | External app reports standard GATT operation; no test with this integration yet |
+| BW 300 connect | `1810` expected | Standard BP fields, if transmitted | Candidate; untested here | [Tested by Tensana](https://www.tensana.app/en/faq/bluetooth-ble.html) | Advertisements, user IDs and repeated transfers need checking here |
+| SL 100 connect | `1810` expected | Standard BP fields, if transmitted | Candidate; untested here | [Tested by Tensana](https://www.tensana.app/en/faq/bluetooth-ble.html) | Standard-profile evidence; pairing and firmware behavior remain unverified here |
 
 ### Thermometers
 
@@ -55,8 +59,8 @@ Optional measurements depend on the device's transmitted fields.
 
 | Model | BLE service | Driver measurements | Validation here | External evidence | Model notes |
 | --- | --- | --- | --- | --- | --- |
-| PM 100 connect — standard-profile variant | `1822` | Oxygen saturation, pulse, pulse amplitude index | Simulated; model untested | [Hardware-tested](https://github.com/frankhommers/ha-pulse-oximeter#tested-devices) | Tested external model: **ChoiceMMed MD300C208S**; continuous `2A5F` |
-| PM 150 connect — legacy BLE | `ba11f08c-5f14-0b0d-…` | Oxygen saturation, pulse | Experimental; simulated | [2019 research implementation](https://eprints.uklo.edu.mk/id/eprint/2338/1/AIIT2019_ProceedingsFinal_Optimizing%20Bluetooth%20Communication.pdf) | Separate CDxx protocol; use nearby-device search or manual setup; device timestamp/status not decoded |
+| PM 100 connect — standard-profile variant | `1822` | Oxygen saturation, pulse, pulse amplitude index | Synthetic PLX; iOS app confirmed | [Hardware-tested](https://github.com/frankhommers/ha-pulse-oximeter#tested-devices) | ESP32 fixture accepted by VitaDock+; physical model untested here. External model: **ChoiceMMed MD300C208S** |
+| PM 150 connect — legacy BLE | `ba11f08c-5f14-0b0d-…` | Oxygen saturation, pulse | Synthetic CDxx; BLE tested | [2019 research implementation](https://eprints.uklo.edu.mk/id/eprint/2338/1/AIIT2019_ProceedingsFinal_Optimizing%20Bluetooth%20Communication.pdf) | Separate CDxx protocol; physical model untested. [VitaDock+ 2.9.42 discovery limitation](docs/TESTING.md#pm-150--legacy-cdxx-test-peripheral); device timestamp/status not decoded |
 
 ### Glucose meters
 
@@ -65,8 +69,11 @@ Optional measurements depend on the device's transmitted fields.
 | MediTouch 2 connect | `1808` | Glucose, timestamp, sequence, meal context | Experimental; simulated | [Protocol reference only](https://github.com/KathrinKollegger/Gluko-Smart-App/blob/master/app/src/main/java/com/example/gluko_smart/GlobalVariable.java) | Source names MediTouch 2; exact connect variant and working measurements unverified |
 | MediTouch 2 connect dual | `1808` | Glucose, timestamp, sequence, meal context | Experimental; simulated | — | No separate independent working report found for the dual variant |
 
-Other BU/BW monitors need the same standard BLE measurement format. Lefu scales
-and other unconfirmed families require further protocol work. See the
+The Tensana reports establish external standard-profile evidence, not successful
+tests with this integration. These candidates may already work through the existing
+blood-pressure driver. Additional BU/BW models, Lefu scales and ViFit trackers
+remain possible research targets; the current list is not an exhaustive limit.
+See the
 [research report](docs/PROTOCOL_RESEARCH.md) and
 [external evidence](docs/TESTING.md#external-evidence-and-remaining-checks).
 
@@ -155,12 +162,28 @@ not confirm measurement transfer. Use the [report template](docs/TESTING.md#repo
 Personal health values, MAC addresses and serial numbers are not needed; review
 any diagnostics or logs before attaching them.
 
+### Testing without the device
+
+Synthetic packet and GATT-session tests already exercise the integration. The
+most useful next step is replaying a real device/app capture with independently
+checked expected values. A simulated BLE peripheral can also send data to the
+original Android/iOS app; Android Emulator + Netsim/Bumble is another possible
+route. App acceptance checks agreement with the app, not real-device compatibility.
+ESP32 test peripherals delivered **120/80 mmHg, pulse 65** and **98% SpO2,
+pulse 65** to VitaDock+ on iOS; the user confirmed the displayed values and
+completed synchronization. See the [blood-pressure](docs/TESTING.md#esp32-bluetooth-proxy-hardware-as-a-test-peripheral)
+and [standard-PLX](docs/TESTING.md#pm-100--standard-plx-test-peripheral) test setups.
+The [classic-scale fixture](docs/TESTING.md#classic-bs-scale-test-peripheral) also
+displayed **65.4 kg, 25% fat and 35% muscle** with completed synchronization in
+VitaDock+'s iPad app on a Mac; iPhone and physical-scale checks remain open.
+See [test approaches and limitations](docs/TESTING.md#test-approaches-and-limitations).
+
 ## Documentation and development
 
 - [Device reference](docs/REFERENCE.md) — setup details, options and protocol behavior.
 - [Testing](docs/TESTING.md) — simulated checks and physical-device validation.
 - [Protocol research](docs/PROTOCOL_RESEARCH.md) — sources, Android analysis and remaining gaps.
-- [Release 1.2.0](docs/releases/v1.2.0.md) — features, fixes and validation.
+- [Release 1.2.2](docs/releases/v1.2.2.md) — BU 572 fix, BS 414 setup and validation.
 
 Development requires **Python 3.14.2+**; tests use Home Assistant 2026.11.1.
 
